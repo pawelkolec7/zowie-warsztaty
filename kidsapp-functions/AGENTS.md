@@ -1,4 +1,4 @@
-# {{projectName}} — Zowie Functions project
+# zp — Zowie Functions project
 
 This project defines custom **Zowie Functions**: small TypeScript functions that run on
 the Zowie customer-service automation platform. They are authored locally with the

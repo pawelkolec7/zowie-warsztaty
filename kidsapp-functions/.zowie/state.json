@@ -1,0 +1,9 @@
+{
+  "stageSnapshotId": "dd20a05f1f5b4a5cb68a0edae0058cc9",
+  "syncedFunctionHashes": {
+    "getChildrenForEbanking": "49211018328f04a59ac2baa726526731f0c3ff615621af653651936b20709f53"
+  },
+  "functionIds": {
+    "getChildrenForEbanking": "0da96d2ffa5643498eae1d56bb61768f"
+  }
+}

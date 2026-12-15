@@ -1,13 +1,19 @@
 {
-  "name": "kidsapp-functions",
+  "name": "zp",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "zowie functions test",
+    "lint": "eslint functions/ --no-error-on-unmatched-pattern",
+    "format": "prettier --write functions/",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.0",
     "@zowieteam/functions": "^0.1.8",
-    "typescript": "^6.0.0"
+    "eslint": "^10.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "^8.0.0"
   }
 }
