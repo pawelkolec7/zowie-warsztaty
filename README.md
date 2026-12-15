@@ -49,3 +49,5 @@ Rodzic uruchamia bankowość elektroniczną dla rachunku bankowego dziecka, któ
 ## Otwarte pytania
 
 - **Dane dostępowe dziecka**: wiadomo tylko, że trafiają na numer telefonu. Jakie to dane, na czyj numer i w jakiej formie: do uściślenia później.
+
+kolec test
