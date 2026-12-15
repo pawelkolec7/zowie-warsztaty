@@ -1,0 +1,13 @@
+{
+  "name": "kidsapp-functions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "zowie functions test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@zowieteam/functions": "^0.1.8",
+    "typescript": "^6.0.0"
+  }
+}

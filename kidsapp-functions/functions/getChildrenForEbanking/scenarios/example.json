@@ -1,0 +1,16 @@
+{
+  "versionValues": {},
+  "http": {
+    "GET https://moodiness-synthesis-quiver.ngrok-free.dev/customers/C001/children": {
+      "status": 200,
+      "body": {
+        "customer_id": "C001",
+        "count": 2,
+        "children": [
+          { "id": "CH002", "first_name": "Michał", "last_name": "Kowalski", "age": 10, "account_ids": ["J002"] },
+          { "id": "CH001", "first_name": "Zuzanna", "last_name": "Kowalska", "age": 13, "account_ids": ["J001"] }
+        ]
+      }
+    }
+  }
+}
