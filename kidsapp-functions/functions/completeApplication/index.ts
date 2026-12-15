@@ -14,7 +14,7 @@ export default defineFunction(
     const baseUrl = versionValue.get("backendUrl") ?? DEFAULT_BASE_URL
     const response = http.post(
       `${baseUrl}/ebanking-applications/${encodeURIComponent(inputs.applicationId)}/complete`,
-      { headers: { "ngrok-skip-browser-warning": "1" } }
+      { headers: { "ngrok-skip-browser-warning": "1" }, data: {} }
     )
 
     if (response.outcome === "failure" && response.status === null) {
