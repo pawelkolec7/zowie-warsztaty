@@ -44,7 +44,7 @@ Rodzic uruchamia bankowość elektroniczną dla rachunku bankowego dziecka.
      - Jeśli ma, ale dowód jest **nieaktualny**, rodzic zostaje przekierowany do procesu aktualizacji dowodu osobistego dziecka, a po aktualizacji wraca do wniosku.
    - **Ankieta dziecka.** Jeśli nie jest aktualna, rodzic zostaje przekierowany do procesu wypełnienia ankiety, a po jej wypełnieniu wraca do wniosku.
    - **Bankowość elektroniczna.** Jeśli dziecko już ją ma, system informuje rodzica, że usługi dla tego dziecka są już otwarte. Następnie sprawdza, czy rodzic ma inne dzieci w wieku 7–12 lat bez otwartych usług, i proponuje uruchomienie usług dla nich.
-6. Rodzic uzupełnia dane (patrz „Dane zbierane we wniosku”):
+6. Rodzic uzupełnia dane (patrz „Dane zbierane we wniosku”). System na bieżąco sprawdza ich poprawność (patrz „Walidacja danych”):
    - numer telefonu dziecka,
    - adres e-mail dziecka,
    - adres e-mail rodzica.
@@ -70,6 +70,13 @@ System wysyłki zwraca jeden z trzech statusów: **sent**, **in progress** albo 
   - Jeśli rodzic **nie potwierdzi**, traktujemy to jako nieudaną wysyłkę (patrz „Gdy regulacje nie dotarły”).
 
 ### Gdy regulacje nie dotarły
+
+Wysyłkę uznajemy za nieudaną i informujemy o tym rodzica:
+
+- **od razu**, gdy w trakcie sprawdzania przyjdzie status **failed**,
+- **dopiero po 20 sprawdzeniach**, gdy status wciąż jest **in progress**, a rodzic nie potwierdzi, że otrzymał regulacje.
+
+Dopóki status jest **in progress** i nie minęło 20 sprawdzeń, system nie informuje rodzica o nieudanej wysyłce.
 
 1. **Pierwsza wysyłka nieudana:** system pokazuje komunikat, że regulacje nie dotarły na adres e-mail rodzica. Rodzic wraca do poprzedniego kroku, a system razem z nim ponownie sprawdza adres e-mail.
    - Jeśli adres się **zgadza**, system wysyła regulacje ponownie na ten sam adres.
@@ -120,6 +127,30 @@ Po otwarciu usług Erste Online dla dziecka informujemy rodzica, że:
 | Adres e-mail rodzica | Rodzic | Wysyłka regulacji związanych z wnioskiem (przed uruchomieniem usług, z weryfikacją doręczenia), a po uruchomieniu: umowy o otwarcie usług bankowości elektronicznej dla dziecka i numeru login dziecka |
 | Numer rachunku dziecka | Rodzic (wybór z rachunków dziecka) | Rachunek, do którego podpinamy usługi; z niego pobierane są opłaty za dodatkowe usługi |
 
+## Walidacja danych
+
+Poprawność sprawdzamy w trakcie wpisywania danych przez rodzica. Jeśli dane są niepoprawne, rodzic nie może przejść dalej i widzi informację, co poprawić.
+
+### Adres e-mail (dziecka i rodzica)
+
+- ma budowę `nazwa@domena.końcówka`, np. `jan.kowalski@poczta.pl`,
+- zawiera dokładnie jeden znak `@`,
+- ma niepusty pierwszy człon przed `@`,
+- ma domenę z co najmniej jedną kropką i końcówką (np. `.pl`, `.com`, `.eu`) z co najmniej 2 liter,
+- nie zawiera spacji.
+
+### Numer telefonu dziecka
+
+Wymaganie: numer składa się **wyłącznie z cyfr**.
+
+Powtarzające się cyfry są dozwolone (np. `888` w numerze jest poprawne).
+
+Proponowane dodatkowe wymagania (do potwierdzenia):
+
+- ma **dokładnie 9 cyfr** (polski numer bez prefiksu kraju),
+- jest **numerem komórkowym**, bo wysyłamy na niego SMS z hasłem: zaczyna się od cyfry 4, 5, 6, 7 lub 8,
+- spacje i myślniki wpisane przez rodzica (np. `600 123 456`, `600-123-456`) usuwamy przed sprawdzeniem, zamiast odrzucać numer.
+
 ## Reguły biznesowe
 
 | Kogo dotyczy | Reguła | Skutek, gdy nie jest spełniona |
@@ -139,7 +170,7 @@ Po otwarciu usług Erste Online dla dziecka informujemy rodzica, że:
 
 ## Otwarte pytania
 
-Brak otwartych pytań.
+- **Walidacja numeru telefonu**: czy przyjmujemy proponowane dodatkowe wymagania (9 cyfr, numer komórkowy, usuwanie spacji i myślników)? Czy dopuszczamy numery zagraniczne z prefiksem kraju?
 
 kolec test
 
