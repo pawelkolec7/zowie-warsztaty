@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KidsApp: podgląd ekranów visual aid</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; margin: 24px; color: #1f2937; background: #eef1f5; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    p { color: #6b7280; margin: 0 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+    .cell { background: #fff; border-radius: 12px; padding: 12px; }
+    .cell h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+    .cell a { font-size: 12px; color: #2870ed; }
+    iframe { width: 100%; border: 0; height: 120px; display: block; margin-top: 8px; }
+    .log { font: 11px/1.4 ui-monospace, monospace; color: #065f46; white-space: pre-wrap; min-height: 14px; }
+  </style>
+</head>
+<body>
+  <h1>KidsApp: podgląd ekranów visual aid</h1>
+  <p>Każda ramka ładuje ekran z przykładowymi danymi, tak jak zrobi to Zowie. Pod ramką widać wiadomości, które ekran wysyła do rozmowy.</p>
+  <div class="grid" id="grid"></div>
+
+  <script>
+    var SAMPLES = [
+      ["1. Wybór dziecka", "choose-child.html", { children: [
+        { childId: "CH002", firstName: "Zosia", lastName: "Kowalska", age: 9, hasAccount: true, accountIds: ["J002"], status: "ok" },
+        { childId: "CH003", firstName: "Kuba", lastName: "Kowalski", age: 11, hasAccount: true, accountIds: ["J003"], status: "ube_already_active" },
+        { childId: "CH004", firstName: "Ola", lastName: "Kowalska", age: 7, hasAccount: false, accountIds: [] }
+      ] }],
+      ["2. Dane kontaktowe", "contact-data.html", { childFirstName: "Zosia" }],
+      ["2b. Dane kontaktowe z błędem z backendu", "contact-data.html", {
+        childPhone: "600123456", childEmail: "zosia@poczta.pl", guardianEmail: "anna@poczta",
+        error: { field: "guardianEmail", message: "Adres e-mail rodzica jest niepoprawny." }
+      }],
+      ["3. Wybór rachunku", "choose-account.html", { accountIds: ["J002", "J007"] }],
+      ["4. Limity dzienne", "limits.html", { mobileLimit: 50 }],
+      ["5a. Regulacje: sprawdzanie", "regulations.html", { email: "anna.kowalska@poczta.pl", status: "in_progress" }],
+      ["5b. Regulacje: brak pewności (unknown)", "regulations.html", { email: "anna.kowalska@poczta.pl", status: "unknown" }],
+      ["5c. Regulacje: nie dotarły", "regulations.html", { email: "anna.kowalska@poczta.pl", status: "failed", isFinal: false }],
+      ["5d. Regulacje: druga nieudana wysyłka", "regulations.html", { email: "anna.kowalska@poczta.pl", status: "failed", isFinal: true }],
+      ["5e. Regulacje: dotarły", "regulations.html", { email: "anna.kowalska@poczta.pl", status: "sent" }],
+      ["6. Ekran sukcesu", "success.html", { childFirstName: "Zosia" }]
+    ];
+
+    var grid = document.getElementById("grid");
+    var frames = [];
+    SAMPLES.forEach(function (s) {
+      var url = s[1] + "?data=" + encodeURIComponent(JSON.stringify(s[2])) + "&surface=chat";
+      var cell = document.createElement("div");
+      cell.className = "cell";
+      var h = document.createElement("h2"); h.textContent = s[0];
+      var a = document.createElement("a"); a.href = url; a.target = "_blank"; a.textContent = "otwórz osobno";
+      var f = document.createElement("iframe"); f.src = url; f.title = s[0];
+      var log = document.createElement("div"); log.className = "log";
+      cell.append(h, a, f, log);
+      grid.appendChild(cell);
+      frames.push({ frame: f, log: log });
+    });
+
+    window.addEventListener("message", function (e) {
+      var hit = frames.find(function (x) { return x.frame.contentWindow === e.source; });
+      if (!hit || !e.data || !e.data.type) return;
+      if (e.data.type === "visualAidResize") hit.frame.style.height = e.data.height + "px";
+      if (e.data.type === "visualAidSendMessage") hit.log.textContent = "→ " + e.data.text;
+      if (e.data.type === "visualAidHide") hit.log.textContent += "\n→ (zamknięte)";
+    });
+  </script>
+</body>
+</html>

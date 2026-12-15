@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Regulacje</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="card" id="app">
+    <div class="icon-circle" id="icon" hidden></div>
+    <h1 id="title">Wysyłamy regulacje</h1>
+    <p class="lead" id="text"></p>
+    <div class="option" style="cursor:default">
+      <span aria-hidden="true">✉</span>
+      <span id="email"></span>
+      <span class="badge warn" id="badge"></span>
+    </div>
+    <div class="progress" id="progress"><div id="bar"></div></div>
+    <div id="actions"></div>
+  </div>
+
+  <script src="assets/visual-aid.js"></script>
+  <script>
+    // data: { email, status: "in_progress" | "sent" | "failed" | "unknown", isFinal?: boolean }
+    // Statusy jak w waitForRegulations. "in_progress" pokazujemy na czas sprawdzania (20 × co 1 s).
+    var VA = window.VisualAid;
+    var d = VA.data;
+    var status = d.status || "in_progress";
+    var CHECKS = 20;
+
+    var $ = function (id) { return document.getElementById(id); };
+    $("email").textContent = d.email || "Twój adres e-mail";
+
+    function button(cls, label, message) {
+      var b = VA.el("button", cls, label);
+      b.addEventListener("click", function () {
+        VA.sendMessage(message);
+        VA.lock($("app"), "Odpowiedź wysłana");
+      });
+      $("actions").appendChild(b);
+    }
+
+    function icon(cls, char) {
+      $("icon").hidden = false;
+      $("icon").className = "icon-circle " + cls;
+      $("icon").textContent = char;
+    }
+
+    if (status === "in_progress") {
+      $("text").textContent = "Wysłaliśmy regulacje na Twój adres e-mail. Sprawdzamy, czy dotarły.";
+      var i = 0;
+      var tick = function () {
+        i++;
+        $("badge").textContent = "sprawdzamy " + i + "/" + CHECKS;
+        $("bar").style.width = (i / CHECKS) * 100 + "%";
+        if (i < CHECKS) setTimeout(tick, 1000);
+      };
+      tick();
+    } else if (status === "sent") {
+      icon("ok", "✓");
+      $("title").textContent = "Regulacje dotarły";
+      $("text").textContent = "Regulacje są na Twojej skrzynce e-mail. Przechodzimy dalej.";
+      $("badge").className = "badge ok";
+      $("badge").textContent = "dostarczone";
+      $("progress").hidden = true;
+    } else if (status === "unknown") {
+      icon("warn", "?");
+      $("title").textContent = "Nie możemy sprawdzić, czy regulacje dotarły";
+      $("text").textContent =
+        "Bez tej pewności nie możemy otworzyć usług bankowości elektronicznej. Sprawdź skrzynkę e-mail i potwierdź, czy otrzymałeś regulacje.";
+      $("badge").textContent = "brak potwierdzenia";
+      $("progress").hidden = true;
+      button("primary", "Otrzymałem regulacje", "Potwierdzam, że otrzymałem regulacje.");
+      button("secondary", "Nie otrzymałem", "Nie otrzymałem regulacji.");
+    } else if (status === "failed") {
+      icon("warn", "!");
+      $("badge").className = "badge no";
+      $("badge").textContent = "nie dotarły";
+      $("progress").hidden = true;
+      if (d.isFinal) {
+        $("title").textContent = "Nie możemy potwierdzić wysyłki regulacji";
+        $("text").textContent =
+          "Nie jesteśmy w stanie zweryfikować, czy otrzymałeś regulacje. Wróć do nas za jakiś czas i złóż wniosek ponownie.";
+      } else {
+        $("title").textContent = "Regulacje nie dotarły";
+        $("text").textContent = "Sprawdźmy razem Twój adres e-mail.";
+        button("primary", "Adres jest poprawny, wyślij ponownie", "Mój adres e-mail jest poprawny, wyślij regulacje ponownie.");
+        button("secondary", "Chcę poprawić adres", "Chcę poprawić adres e-mail.");
+      }
+    }
+    VA.reportHeight();
+  </script>
+</body>
+</html>

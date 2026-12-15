@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wybór dziecka</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="card" id="app">
+    <h1>Dla którego dziecka otwieramy usługi?</h1>
+    <p class="lead">Wybierz dziecko w wieku 7–12 lat.</p>
+    <div id="list"></div>
+    <button class="primary" id="next" disabled>Dalej</button>
+  </div>
+
+  <script src="assets/visual-aid.js"></script>
+  <script>
+    // data: { children: [{ childId, firstName, lastName, age, hasAccount, accountIds, status? }] }
+    // status (opcjonalnie, z checkChildEligibility): "ok" | "ube_already_active" | "age_out_of_range" | ...
+    var VA = window.VisualAid;
+    var children = VA.data.children || [];
+    var list = document.getElementById("list");
+    var next = document.getElementById("next");
+    var selected = null;
+
+    var BADGES = {
+      ok: ["ok", "Można otworzyć"],
+      ube_already_active: ["no", "Usługi już otwarte"],
+      age_out_of_range: ["warn", "Poza wiekiem 7–12"],
+      account_not_open: ["warn", "Brak rachunku"],
+      no_id_document: ["warn", "Brak dowodu"],
+      id_document_outdated: ["warn", "Dowód nieaktualny"],
+      survey_required: ["warn", "Ankieta do uzupełnienia"],
+      not_legal_guardian: ["no", "Brak uprawnień"],
+    };
+    var BLOCKING = ["ube_already_active", "age_out_of_range", "not_legal_guardian"];
+
+    function badgeFor(child) {
+      if (child.status && BADGES[child.status]) return BADGES[child.status];
+      if (child.hasAccount === false) return BADGES.account_not_open;
+      return null;
+    }
+
+    if (!children.length) {
+      list.appendChild(VA.el("p", "lead", "Nie znaleźliśmy dzieci w wieku 7–12 lat."));
+      next.style.display = "none";
+    }
+
+    children.forEach(function (child) {
+      var btn = VA.el("button", "option");
+      btn.type = "button";
+      var text = VA.el("span");
+      text.appendChild(document.createTextNode(child.firstName + " " + (child.lastName || "")));
+      text.appendChild(VA.el("span", "sub", child.age + " lat"));
+      btn.appendChild(text);
+
+      var badge = badgeFor(child);
+      if (badge) btn.appendChild(VA.el("span", "badge " + badge[0], badge[1]));
+      if (BLOCKING.indexOf(child.status) !== -1) btn.disabled = true;
+
+      btn.addEventListener("click", function () {
+        list.querySelectorAll(".option").forEach(function (o) { o.classList.remove("selected"); });
+        btn.classList.add("selected");
+        selected = child;
+        next.disabled = false;
+      });
+      list.appendChild(btn);
+    });
+
+    next.addEventListener("click", function () {
+      if (!selected) return;
+      VA.sendMessage(
+        "Wybieram dziecko: " + selected.firstName + " " + (selected.lastName || "") +
+        " (CIF " + selected.childId + ")"
+      );
+      VA.lock(document.getElementById("app"), "Wybrano: " + selected.firstName);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Limity dzienne</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="card" id="app">
+    <h1>Limity dzienne</h1>
+    <p class="lead">Sprawdź limity dla dziecka. Teraz możesz zmienić limit przelewów w aplikacji Erste Mobile.</p>
+
+    <div class="row">
+      <span>Przelewy z dodatkową autoryzacją</span>
+      <span class="value">100 zł<span class="lock">nie można zmienić</span></span>
+    </div>
+    <div class="row">
+      <span>Przelewy bez dodatkowej autoryzacji</span>
+      <span class="value">50 zł<span class="lock">nie można zmienić</span></span>
+    </div>
+    <div class="row" style="display:block">
+      <div style="display:flex;justify-content:space-between">
+        <label for="mobile">Przelewy w aplikacji Erste Mobile</label>
+        <span class="value" id="mobile-value">50 zł</span>
+      </div>
+      <input type="range" id="mobile" min="50" max="100" step="10" value="50" />
+      <div class="range-scale"><span>50 zł</span><span>100 zł</span></div>
+    </div>
+    <div class="row">
+      <span>Wypłaty BLIK</span>
+      <span class="value">50 zł</span>
+    </div>
+    <div class="row">
+      <span>Zakupy BLIK</span>
+      <span class="value">50 zł</span>
+    </div>
+
+    <div class="info">
+      <span aria-hidden="true">ℹ</span>
+      <span>Jako przedstawiciel ustawowy możesz zmienić limity BLIK do 100 zł po otwarciu usług.</span>
+    </div>
+
+    <button class="primary" id="next">Zatwierdź limity</button>
+  </div>
+
+  <script src="assets/visual-aid.js"></script>
+  <script>
+    // data: { mobileLimit?: 50..100 }
+    var VA = window.VisualAid;
+    var slider = document.getElementById("mobile");
+    var out = document.getElementById("mobile-value");
+
+    var initial = Number(VA.data.mobileLimit);
+    if (initial >= 50 && initial <= 100) slider.value = String(initial);
+
+    function render() { out.textContent = slider.value + " zł"; }
+    slider.addEventListener("input", render);
+    render();
+
+    document.getElementById("next").addEventListener("click", function () {
+      VA.sendMessage("Limit przelewów w Erste Mobile: " + slider.value + " zł");
+      VA.lock(document.getElementById("app"), "Limity zatwierdzone");
+    });
+  </script>
+</body>
+</html>

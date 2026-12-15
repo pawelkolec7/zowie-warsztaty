@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dane kontaktowe</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <form class="card" id="app" novalidate>
+    <h1>Dane do wniosku</h1>
+    <p class="lead" id="lead">Podaj dane kontaktowe dziecka i swój adres e-mail.</p>
+
+    <label class="field" for="childPhone">Numer telefonu dziecka (wyślemy na niego hasło do pierwszego logowania)</label>
+    <input type="tel" id="childPhone" inputmode="numeric" autocomplete="off" placeholder="600123456" />
+    <div class="error" id="childPhone-error"></div>
+
+    <label class="field" for="childEmail">E-mail dziecka (instrukcja, gdy zapomni hasła)</label>
+    <input type="email" id="childEmail" autocomplete="off" placeholder="zosia@poczta.pl" />
+    <div class="error" id="childEmail-error"></div>
+
+    <label class="field" for="guardianEmail">Twój e-mail (regulacje i umowa)</label>
+    <input type="email" id="guardianEmail" autocomplete="email" placeholder="anna.kowalska@poczta.pl" />
+    <div class="error" id="guardianEmail-error"></div>
+
+    <button class="primary" type="submit">Dalej</button>
+  </form>
+
+  <script src="assets/visual-aid.js"></script>
+  <script>
+    // data: { childFirstName?, childPhone?, childEmail?, guardianEmail?, error?: { field, message } }
+    // error pochodzi z wyniku invalid_data funkcji submitEbankingApplication.
+    var VA = window.VisualAid;
+    var d = VA.data;
+    var form = document.getElementById("app");
+
+    if (d.childFirstName) {
+      document.getElementById("lead").textContent =
+        "Podaj dane kontaktowe dla: " + d.childFirstName + " i swój adres e-mail.";
+    }
+
+    // Walidacja zgodna z README, sekcja „Walidacja danych”.
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+    function normalizePhone(v) { return v.replace(/[\s-]/g, ""); }
+    var rules = {
+      childPhone: function (v) {
+        var n = normalizePhone(v);
+        if (!n) return "Wpisz numer telefonu dziecka.";
+        if (!/^\d+$/.test(n)) return "Numer może zawierać tylko cyfry.";
+        if (n.length !== 9) return "Numer musi mieć 9 cyfr.";
+        if (!/^[4-8]/.test(n)) return "Podaj numer komórkowy (zaczyna się od 4–8).";
+        return "";
+      },
+      childEmail: function (v) {
+        if (!v.trim()) return "Wpisz adres e-mail dziecka.";
+        return EMAIL_RE.test(v.trim()) ? "" : "Wpisz adres w formacie nazwa@domena.pl.";
+      },
+      guardianEmail: function (v) {
+        if (!v.trim()) return "Wpisz swój adres e-mail.";
+        return EMAIL_RE.test(v.trim()) ? "" : "Wpisz adres w formacie nazwa@domena.pl.";
+      },
+    };
+
+    function check(field) {
+      var input = document.getElementById(field);
+      var msg = rules[field](input.value);
+      document.getElementById(field + "-error").textContent = msg;
+      input.classList.toggle("invalid", !!msg);
+      return !msg;
+    }
+
+    Object.keys(rules).forEach(function (field) {
+      var input = document.getElementById(field);
+      if (d[field]) input.value = d[field];
+      input.addEventListener("input", function () {
+        if (input.classList.contains("invalid")) check(field);
+      });
+      input.addEventListener("blur", function () { if (input.value) check(field); });
+    });
+
+    if (d.error && rules[d.error.field]) {
+      var bad = document.getElementById(d.error.field);
+      bad.classList.add("invalid");
+      document.getElementById(d.error.field + "-error").textContent = d.error.message || "Popraw to pole.";
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var ok = Object.keys(rules).map(check).every(Boolean);
+      VA.reportHeight();
+      if (!ok) return;
+      var phone = normalizePhone(document.getElementById("childPhone").value);
+      VA.sendMessage(
+        "Telefon dziecka: " + phone +
+        "\nE-mail dziecka: " + document.getElementById("childEmail").value.trim() +
+        "\nMój e-mail: " + document.getElementById("guardianEmail").value.trim()
+      );
+      VA.lock(form, "Dane zapisane");
+    });
+  </script>
+</body>
+</html>

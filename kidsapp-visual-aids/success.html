@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wniosek zakończony</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="card" id="app">
+    <div class="icon-circle ok" aria-hidden="true">✓</div>
+    <h1>Wniosek został zakończony</h1>
+    <p class="lead" id="lead">Jeśli wszystko będzie w porządku, otworzymy usługi Erste Online dla dziecka.</p>
+
+    <h1 style="font-size:14px;margin-top:4px">Co dalej?</h1>
+    <ul class="steps">
+      <li>Umowę znajdziesz w wiadomości e-mail lub w bankowości internetowej i aplikacji mobilnej.</li>
+      <li>Na numer telefonu dziecka prześlemy hasło, którym pierwszy raz zaloguje się do aplikacji lub bankowości internetowej.</li>
+      <li>Możesz zmienić limity BLIK do 100 zł, gdy otworzymy usługi dla dziecka.</li>
+    </ul>
+
+    <div class="info" style="display:block">
+      <p>Powiedz dziecku, że może przelewać pieniądze i płacić tylko za drobne, codzienne zakupy. Naucz je, jak bezpiecznie korzystać z bankowości internetowej i aplikacji mobilnej.</p>
+      <p style="margin-top:6px">Więcej informacji znajdziesz w regulaminie Erste Online dla dzieci w wieku 7–12 lat.</p>
+    </div>
+  </div>
+
+  <script src="assets/visual-aid.js"></script>
+  <script>
+    // data: { childFirstName? }
+    var VA = window.VisualAid;
+    if (VA.data.childFirstName) {
+      document.getElementById("lead").textContent =
+        "Jeśli wszystko będzie w porządku, otworzymy usługi Erste Online dla: " + VA.data.childFirstName + ".";
+    }
+  </script>
+</body>
+</html>

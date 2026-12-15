@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wybór rachunku</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="card" id="app">
+    <h1>Rachunek do usług</h1>
+    <p class="lead">Wybierz rachunek dziecka, do którego podepniemy bankowość elektroniczną.</p>
+    <div id="list"></div>
+    <div class="info">
+      <span aria-hidden="true">ℹ</span>
+      <span>Korzystanie z usług Erste Online jest bezpłatne. Z wybranego rachunku pobierzemy opłaty za usługi dodatkowe.</span>
+    </div>
+    <button class="primary" id="next" disabled>Dalej</button>
+  </div>
+
+  <script src="assets/visual-aid.js"></script>
+  <script>
+    // data: { accountIds: ["J002", ...] } albo { accounts: [{ id, label }] }
+    var VA = window.VisualAid;
+    var accounts = VA.data.accounts ||
+      (VA.data.accountIds || []).map(function (id) { return { id: id, label: "Rachunek " + id }; });
+    var list = document.getElementById("list");
+    var next = document.getElementById("next");
+    var selected = null;
+
+    accounts.forEach(function (acc, i) {
+      var row = VA.el("label", "option");
+      var radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "account";
+      radio.value = acc.id;
+      radio.addEventListener("change", function () {
+        list.querySelectorAll(".option").forEach(function (o) { o.classList.remove("selected"); });
+        row.classList.add("selected");
+        selected = acc;
+        next.disabled = false;
+      });
+      row.appendChild(radio);
+      var text = VA.el("span", null, acc.label);
+      if (acc.label.indexOf(acc.id) === -1) text.appendChild(VA.el("span", "sub", acc.id));
+      row.appendChild(text);
+      list.appendChild(row);
+      if (accounts.length === 1 && i === 0) { radio.checked = true; radio.dispatchEvent(new Event("change")); }
+    });
+
+    if (!accounts.length) {
+      list.appendChild(VA.el("p", "lead", "Dziecko nie ma jeszcze otwartego rachunku."));
+      next.style.display = "none";
+    }
+
+    next.addEventListener("click", function () {
+      if (!selected) return;
+      VA.sendMessage("Wybieram rachunek: " + selected.id);
+      VA.lock(document.getElementById("app"), "Wybrano rachunek " + selected.id);
+    });
+  </script>
+</body>
+</html>
