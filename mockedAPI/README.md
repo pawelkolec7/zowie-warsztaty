@@ -5,13 +5,23 @@ Odwzorowuje proces "uruchomienie bankowości elektronicznej dla dziecka" (rodzic
 Dane są fikcyjne, brak autoryzacji (opcjonalnie `BANK_API_KEY` -> nagłówek `X-API-Key`).
 
 ## Uruchomienie
+Wymagania: Node.js 18 lub nowszy.
 ```
-cd C:\Users\Laptop\Documents\bank-mock-node
+cd zowie-warsztaty\mockedAPI
+npm install
 node server.js
 ```
-Swagger: http://localhost:8000/docs, spec: `/openapi.json`. Zmienne: `PORT`, `DATA_FILE`, `RATE_LIMIT` (domyślnie 120/min, 0 = brak), `ENABLE_DOCS`, `BANK_API_KEY`.
-Stary plik danych (inna wersja schematu) jest zapisywany jako `db.json.vN.bak` i zastępowany nowymi danymi.
-Reset danych: usuń `data\db.json`. Tunel: `ngrok http 8000` (nagłówek `ngrok-skip-browser-warning: 1`). Po testach zamknij tunel - API nie ma autoryzacji.
+Serwer słucha na porcie 8000 (zmienna `PORT`). Swagger: http://localhost:8000/docs, spec: `/openapi.json`. Pozostałe zmienne: `DATA_FILE`, `RATE_LIMIT` (domyślnie 120/min, 0 = brak), `ENABLE_DOCS`, `BANK_API_KEY`.
+
+Dane: przy pierwszym starcie serwer tworzy `data\db.json` z danymi startowymi. Folder `data/` nie jest w repo (`.gitignore`), więc każdy ma własną bazę. Stary plik danych (inna wersja schematu) jest zapisywany jako `db.json.vN.bak` i zastępowany nowymi danymi. Klienci dodani w późniejszej wersji (np. C908) są dopisywani do istniejącej bazy przy starcie.
+
+Reset danych: usuń `data\db.json` i uruchom serwer ponownie.
+
+## Udostępnienie na zewnątrz (ngrok)
+```
+ngrok http 8000
+```
+Nagłówek `ngrok-skip-browser-warning: 1` pomija stronę ostrzeżenia ngrok. Adres tunelu trzeba wpisać w funkcjach Zowie (`backendUrl` w wersjach albo `DEFAULT_BASE_URL` w `kidsapp-functions/functions/*/index.ts`). Po testach zamknij tunel - API nie ma autoryzacji.
 
 ## Klienci (id = CIF)
 | CIF | Rola | Scenariusz |
@@ -21,8 +31,9 @@ Reset danych: usuń `data\db.json`. Tunel: `ngrok http 8000` (nagłówek `ngrok-
 | C003 | rodzic | PESEL zastrzeżony; dzieci CH007 Oliwia 16, CH008 Franciszek 12 (dowód wygasły), CH009 Maja 6 |
 | C004 | rodzic | ankieta nieaktualna, bez dzieci |
 | C005 (premium), C006 | rodzice | wszystko ok, bez dzieci |
+| C908 | rodzic (Marta Testowa) | scenariusz TC20 (KidsApp); dziecko CH010 Ola, 10 lat, z otwartym rachunkiem J010, e-mail rodzica `rodzic.mock@example.com` (bez `fail`/`unknown`/`slow` w części lokalnej, więc regulacje są wysyłane normalnie) |
 
-PIN/PESEL4: C001 1234/4821, C002 4321/7710, C003 0000/1099, C004 1111/3345, C005 2222/5567, C006 3333/9012.
+PIN/PESEL4: C001 1234/4821, C002 4321/7710, C003 0000/1099, C004 1111/3345, C005 2222/5567, C006 3333/9012, C908 5555/9081.
 
 ## Przebieg procesu
 1. `GET /customers/{cif}/children` - lista dzieci (id, age, account_ids; puste account_ids = brak rachunku).
