@@ -1,0 +1,2438 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Mock Bank API",
+  "description": "Symulacja usług bankowych (konta, transakcje, przelewy, karty, kursy, kredyt) do testów agenta.",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "tags": [
+     "system"
+    ],
+    "summary": "Sprawdzenie dostępności",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/reset": {
+   "post": {
+    "tags": [
+     "system"
+    ],
+    "summary": "Przywróć dane początkowe",
+    "operationId": "reset_admin_reset_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/customers": {
+   "get": {
+    "tags": [
+     "klienci"
+    ],
+    "summary": "Lista klientów demo",
+    "operationId": "list_customers_customers_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/verify": {
+   "post": {
+    "tags": [
+     "klienci"
+    ],
+    "summary": "Weryfikacja tożsamości klienta (PIN lub 4 ostatnie cyfry PESEL)",
+    "operationId": "verify_auth_verify_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyBody"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "description": "Weryfikacja klienta dorosłego (PIN albo 4 ostatnie cyfry PESEL). Dla CIF dziecka 403 CUSTOMER_IS_CHILD."
+   }
+  },
+  "/customers/{customer_id}": {
+   "get": {
+    "tags": [
+     "klienci"
+    ],
+    "summary": "Dane klienta",
+    "operationId": "customer_customers__customer_id__get",
+    "parameters": [
+     {
+      "name": "customer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Customer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/customers/{customer_id}/accounts": {
+   "get": {
+    "tags": [
+     "konta"
+    ],
+    "summary": "Konta klienta",
+    "operationId": "customer_accounts_customers__customer_id__accounts_get",
+    "parameters": [
+     {
+      "name": "customer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Customer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/customers/{customer_id}/cards": {
+   "get": {
+    "tags": [
+     "karty"
+    ],
+    "summary": "Karty klienta",
+    "operationId": "customer_cards_customers__customer_id__cards_get",
+    "parameters": [
+     {
+      "name": "customer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Customer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/accounts/{account_id}": {
+   "get": {
+    "tags": [
+     "konta"
+    ],
+    "summary": "Szczegóły konta",
+    "operationId": "account_accounts__account_id__get",
+    "parameters": [
+     {
+      "name": "account_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Account Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/accounts/{account_id}/balance": {
+   "get": {
+    "tags": [
+     "konta"
+    ],
+    "summary": "Saldo konta",
+    "operationId": "balance_accounts__account_id__balance_get",
+    "parameters": [
+     {
+      "name": "account_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Account Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/accounts/{account_id}/transactions": {
+   "get": {
+    "tags": [
+     "konta"
+    ],
+    "summary": "Historia transakcji (najnowsze pierwsze)",
+    "operationId": "transactions_accounts__account_id__transactions_get",
+    "parameters": [
+     {
+      "name": "account_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Account Id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 10,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "YYYY-MM-DD",
+       "title": "Date From"
+      },
+      "description": "YYYY-MM-DD"
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "YYYY-MM-DD",
+       "title": "Date To"
+      },
+      "description": "YYYY-MM-DD"
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "in",
+          "out"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Direction"
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Fragment opisu, np. Netflix",
+       "title": "Search"
+      },
+      "description": "Fragment opisu, np. Netflix"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/transactions/{transaction_id}": {
+   "get": {
+    "tags": [
+     "konta"
+    ],
+    "summary": "Szczegóły transakcji",
+    "operationId": "transaction_transactions__transaction_id__get",
+    "parameters": [
+     {
+      "name": "transaction_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Transaction Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/transfers": {
+   "post": {
+    "tags": [
+     "przelewy"
+    ],
+    "summary": "Zleć przelew (dla kwoty >= 5000 wymaga potwierdzenia: status pending_confirmation)",
+    "operationId": "create_transfer_transfers_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransferBody"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "description": "Przelew >= 5000 wymaga potwierdzenia kodem SMS (status pending_confirmation). Z konta dziecka: tylko na rachunki opiekuna (403 CHILD_ACCOUNT_RESTRICTED), limit pojedynczego przelewu (CHILD_LIMIT_EXCEEDED) i miesięczny (CHILD_MONTHLY_LIMIT_EXCEEDED). Na konto dziecka: saldo nie może przekroczyć max_balance (RECIPIENT_LIMIT_EXCEEDED)."
+   }
+  },
+  "/transfers/{transfer_id}/confirm": {
+   "post": {
+    "tags": [
+     "przelewy"
+    ],
+    "summary": "Potwierdź przelew oczekujący (kod SMS: 123456)",
+    "operationId": "confirm_transfer_transfers__transfer_id__confirm_post",
+    "parameters": [
+     {
+      "name": "transfer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Transfer Id"
+      }
+     },
+     {
+      "name": "sms_code",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "examples": [
+        "123456"
+       ],
+       "title": "Sms Code"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/transfers/{transfer_id}/cancel": {
+   "post": {
+    "tags": [
+     "przelewy"
+    ],
+    "summary": "Anuluj przelew oczekujący",
+    "operationId": "cancel_transfer_transfers__transfer_id__cancel_post",
+    "parameters": [
+     {
+      "name": "transfer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Transfer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/transfers/{transfer_id}": {
+   "get": {
+    "tags": [
+     "przelewy"
+    ],
+    "summary": "Status przelewu",
+    "operationId": "get_transfer_transfers__transfer_id__get",
+    "parameters": [
+     {
+      "name": "transfer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Transfer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/cards/{card_id}": {
+   "get": {
+    "tags": [
+     "karty"
+    ],
+    "summary": "Szczegóły karty",
+    "operationId": "card_cards__card_id__get",
+    "parameters": [
+     {
+      "name": "card_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Card Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/cards/{card_id}/block": {
+   "post": {
+    "tags": [
+     "karty"
+    ],
+    "summary": "Zablokuj kartę",
+    "operationId": "block_card_cards__card_id__block_post",
+    "parameters": [
+     {
+      "name": "card_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Card Id"
+      }
+     },
+     {
+      "name": "reason",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "lost",
+        "stolen",
+        "suspicious",
+        "customer_request"
+       ],
+       "type": "string",
+       "default": "customer_request",
+       "title": "Reason"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/cards/{card_id}/unblock": {
+   "post": {
+    "tags": [
+     "karty"
+    ],
+    "summary": "Odblokuj kartę (niemożliwe dla powodu lost/stolen)",
+    "operationId": "unblock_card_cards__card_id__unblock_post",
+    "parameters": [
+     {
+      "name": "card_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Card Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/cards/{card_id}/limit": {
+   "put": {
+    "tags": [
+     "karty"
+    ],
+    "summary": "Zmień dzienny limit karty",
+    "operationId": "set_limit_cards__card_id__limit_put",
+    "parameters": [
+     {
+      "name": "card_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Card Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CardLimitBody"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exchange-rates": {
+   "get": {
+    "tags": [
+     "waluty"
+    ],
+    "summary": "Kursy walut względem PLN",
+    "operationId": "exchange_rates_exchange_rates_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exchange-rates/convert": {
+   "get": {
+    "tags": [
+     "waluty"
+    ],
+    "summary": "Przelicz kwotę między walutami",
+    "operationId": "convert_exchange_rates_convert_get",
+    "parameters": [
+     {
+      "name": "amount",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "title": "Amount"
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "From"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/loans/simulate": {
+   "post": {
+    "tags": [
+     "kredyty"
+    ],
+    "summary": "Symulacja kredytu gotówkowego",
+    "operationId": "simulate_loan_loans_simulate_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoanBody"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/branches": {
+   "get": {
+    "tags": [
+     "info"
+    ],
+    "summary": "Placówki i godziny otwarcia",
+    "operationId": "branches_branches_get",
+    "parameters": [
+     {
+      "name": "city",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "City"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/customers/{customer_id}/children": {
+   "get": {
+    "tags": [
+     "dzieci"
+    ],
+    "summary": "Dzieci klienta",
+    "description": "Dzieci powiązane z rodzicem relacją 'przedstawiciel ustawowy' (0-3): id (CIF), imię, nazwisko, age, account_ids (puste, jeśli dziecko nie ma rachunku). Klient bez dzieci dostaje pustą listę; dla CIF dziecka 403 CUSTOMER_IS_CHILD.",
+    "operationId": "list_customer_children",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customer_id",
+      "in": "path",
+      "required": true,
+      "description": "ID klienta dorosłego, np. C001",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "C001"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/children": {
+   "get": {
+    "tags": [
+     "dzieci"
+    ],
+    "summary": "Lista dzieci (opcjonalnie wg opiekuna)",
+    "description": "Wszystkie dzieci w systemie; filtr guardian_id zawęża do dzieci jednego klienta.",
+    "operationId": "list_children",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "guardian_id",
+      "in": "query",
+      "required": false,
+      "description": "ID opiekuna (klienta dorosłego)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/children/{child_id}": {
+   "get": {
+    "tags": [
+     "dzieci"
+    ],
+    "summary": "Dane dziecka",
+    "description": "Dane dziecka: imię, wiek, opiekun, account_ids, has_open_account, id_document (is_valid), survey, ube (status UBE), daily_limits.",
+    "operationId": "get_child",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "child_id",
+      "in": "path",
+      "required": true,
+      "description": "ID dziecka, np. CH001",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "CH001"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/children/{child_id}/accounts": {
+   "post": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Otwarcie rachunku dla dziecka (symulacja)",
+    "description": "Symuluje proces otwarcia rachunku dla dziecka (konto Junior). Tylko przedstawiciel ustawowy (403 NOT_LEGAL_GUARDIAN); 409 ACCOUNT_ALREADY_OPEN, jeśli rachunek już istnieje.",
+    "operationId": "open_child_account",
+    "responses": {
+     "201": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "child_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF dziecka, np. CH002",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "CH002"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "guardian_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "guardian_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/children/{child_id}/cards": {
+   "get": {
+    "tags": [
+     "dzieci"
+    ],
+    "summary": "Karty dziecka",
+    "description": "Karty junior (wydawane dzieciom od 13 lat, dzienny limit maks. 200).",
+    "operationId": "list_child_cards",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "child_id",
+      "in": "path",
+      "required": true,
+      "description": "ID dziecka, np. CH001",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "CH001"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/customers/{customer_id}/ube": {
+   "get": {
+    "tags": [
+     "ube"
+    ],
+    "summary": "Status UBE klienta",
+    "description": "Status UBE klienta dorosłego. Dla CIF dziecka 403 CUSTOMER_IS_CHILD - UBE dziecka: GET /children/{child_id}/ube.",
+    "operationId": "get_customer_ube",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customer_id",
+      "in": "path",
+      "required": true,
+      "description": "ID klienta dorosłego, np. C001",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "C001"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/customers/{customer_id}/ube/enable": {
+   "post": {
+    "tags": [
+     "ube"
+    ],
+    "summary": "Włącz UBE",
+    "description": "Włącza UBE dla klienta dorosłego (opcjonalnie channels: web, mobile). 409 UBE_ALREADY_ENABLED. UBE dziecka otwiera się przez wniosek: POST /ebanking-applications.",
+    "operationId": "enable_customer_ube",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customer_id",
+      "in": "path",
+      "required": true,
+      "description": "ID klienta dorosłego, np. C001",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "C001"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "channels": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "web",
+            "mobile"
+           ]
+          },
+          "default": [
+           "web",
+           "mobile"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/customers/{customer_id}/ube/disable": {
+   "post": {
+    "tags": [
+     "ube"
+    ],
+    "summary": "Wyłącz UBE",
+    "description": "Wyłącza UBE klienta dorosłego (opcjonalnie reason, maks. 140 znaków). 409 UBE_NOT_ENABLED.",
+    "operationId": "disable_customer_ube",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customer_id",
+      "in": "path",
+      "required": true,
+      "description": "ID klienta dorosłego, np. C001",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "C001"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "maxLength": 140,
+          "default": "customer_request"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/customers/{customer_id}/ebanking-eligibility": {
+   "get": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Weryfikacja rodzica przed uruchomieniem UBE dziecka",
+    "description": "Krok 2 procesu. Sprawdza po kolei: dowód osobisty (outcome id_update_required, redirect id_update), PESEL (pesel_restricted, w message gotowy komunikat), ankietę rodzica (survey_required, redirect survey). outcome=ok oznacza, że rodzic może kontynuować. Zawsze HTTP 200; dla CIF dziecka 403 CUSTOMER_IS_CHILD.",
+    "operationId": "check_parent_eligibility",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customer_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF rodzica (klienta dorosłego), np. C001",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "C001"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/children/{child_id}/ebanking-eligibility": {
+   "get": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Weryfikacja dziecka przed uruchomieniem UBE",
+    "description": "Krok 5 procesu. Kolejność: przedstawiciel ustawowy (not_legal_guardian), wiek 7-12 (age_out_of_range), rachunek (account_not_open, redirect open_child_account), dowód dziecka (no_id_document albo id_document_outdated, redirect child_id_update), ankieta (survey_required), brak aktywnej UBE (ube_already_active, wraz z other_eligible_children). outcome=ok oznacza, że można składać wniosek. Zawsze HTTP 200.",
+    "operationId": "check_child_eligibility",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "child_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF dziecka, np. CH002",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "CH002"
+       ]
+      }
+     },
+     {
+      "name": "guardian_id",
+      "in": "query",
+      "required": true,
+      "description": "CIF rodzica, który składa wniosek",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/customers/{customer_id}/id-update": {
+   "post": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "ID Update: aktualizacja dowodu rodzica (symulacja)",
+    "description": "Symuluje wynik procesu ID Update. result=positive (domyślnie) ustawia dowód jako ważny; negative zwraca 422 ID_UPDATE_FAILED.",
+    "operationId": "customer_id_update",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customer_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF rodzica (klienta dorosłego), np. C001",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "C001"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "result": {
+          "type": "string",
+          "enum": [
+           "positive",
+           "negative"
+          ],
+          "default": "positive"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/children/{child_id}/id-update": {
+   "post": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Aktualizacja dowodu tożsamości dziecka (symulacja)",
+    "description": "Jak ID Update rodzica; dla dziecka bez dowodu 409 CHILD_HAS_NO_ID_DOCUMENT (nie da się zaktualizować dowodu, którego nie ma).",
+    "operationId": "child_id_update",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "child_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF dziecka, np. CH002",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "CH002"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "result": {
+          "type": "string",
+          "enum": [
+           "positive",
+           "negative"
+          ],
+          "default": "positive"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/customers/{customer_id}/survey": {
+   "post": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Wypełnienie ankiety rodzica (symulacja)",
+    "description": "Symuluje proces wypełnienia ankiety. result=positive ustawia ankietę jako aktualną.",
+    "operationId": "customer_survey",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customer_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF rodzica (klienta dorosłego), np. C001",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "C001"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "result": {
+          "type": "string",
+          "enum": [
+           "positive",
+           "negative"
+          ],
+          "default": "positive"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/children/{child_id}/survey": {
+   "post": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Wypełnienie ankiety dziecka (symulacja)",
+    "description": "Ankietę dziecka wypełnia rodzic. result=positive ustawia ją jako aktualną.",
+    "operationId": "child_survey",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "child_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF dziecka, np. CH002",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "CH002"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "result": {
+          "type": "string",
+          "enum": [
+           "positive",
+           "negative"
+          ],
+          "default": "positive"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/children/{child_id}/ube": {
+   "get": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Status UBE dziecka",
+    "description": "enabled, status (not_opened | active), login (numer login dziecka), channels, activated_at, contact (telefon i e-mail dziecka).",
+    "operationId": "get_child_ube",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "child_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF dziecka, np. CH002",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "CH002"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/children/{child_id}/limits": {
+   "get": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Dzienne limity dziecka",
+    "description": "Pięć limitów ze specyfikacji: przelewy z dodatkową autoryzacją 100 zł i bez 50 zł (stałe), przelewy w Erste Mobile (domyślnie 50, we wniosku 50-100), wypłaty i zakupy BLIK (50, po otwarciu usług do 100). Każdy limit ma changeable_in (never | application | after_activation) i message dla klienta.",
+    "operationId": "get_child_limits",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "child_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF dziecka, np. CH002",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "CH002"
+       ]
+      }
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Zmiana limitów BLIK dziecka",
+    "description": "Po otwarciu usług przedstawiciel ustawowy może zmienić blik_withdrawals i blik_purchases do 100 zł. Inne limity: 422 LIMIT_NOT_CHANGEABLE; przed aktywacją UBE: 409 UBE_NOT_ACTIVE; powyżej 100: 422 LIMIT_OUT_OF_RANGE.",
+    "operationId": "set_child_limits",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "child_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF dziecka, np. CH002",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "CH002"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "guardian_id": {
+          "type": "string"
+         },
+         "blik_withdrawals": {
+          "type": "number",
+          "maximum": 100
+         },
+         "blik_purchases": {
+          "type": "number",
+          "maximum": 100
+         }
+        },
+        "required": [
+         "guardian_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ebanking-applications": {
+   "post": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Złóż wniosek o UBE dla dziecka",
+    "description": "Kroki 6-9. Ponownie weryfikuje rodzica i dziecko (błąd 422/403 z kodem outcome wielkimi literami, np. PESEL_RESTRICTED), zapisuje telefon i e-mail dziecka, e-mail rodzica, rachunek i limit przelewów w Erste Mobile (50-100, domyślnie 50) i wysyła regulacje na e-mail rodzica (pierwsza próba). Zachowanie wysyłki zależy od części lokalnej adresu e-mail rodzica: zawiera 'fail' -> status failed; zawiera 'unknown' lub 'slow' -> in_progress bez końca; inny adres -> sent od 3. sprawdzenia.",
+    "operationId": "create_ebanking_application",
+    "responses": {
+     "201": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "guardian_id": {
+          "type": "string"
+         },
+         "child_id": {
+          "type": "string"
+         },
+         "child_phone": {
+          "type": "string"
+         },
+         "child_email": {
+          "type": "string"
+         },
+         "guardian_email": {
+          "type": "string"
+         },
+         "account_id": {
+          "type": "string"
+         },
+         "daily_transfer_limit": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 100,
+          "default": 50
+         }
+        },
+        "required": [
+         "guardian_id",
+         "child_id",
+         "child_phone",
+         "child_email",
+         "guardian_email",
+         "account_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ebanking-applications/{application_id}": {
+   "get": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Wniosek o UBE dla dziecka",
+    "description": "Status wniosku (regulations_pending | regulations_delivered | regulations_failed | regulations_failed_final | completed), dane wniosku i próby wysyłki regulacji.",
+    "operationId": "get_ebanking_application",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "application_id",
+      "in": "path",
+      "required": true,
+      "description": "ID wniosku, np. APP1A2B3C4D",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "APP1A2B3C4D"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/ebanking-applications/{application_id}/regulations": {
+   "get": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Sprawdź doręczenie regulacji",
+    "description": "Każde wywołanie to jedno sprawdzenie statusu ostatniej wysyłki (wg specyfikacji do 20 razy co 1 s). status: in_progress | sent | failed; poll_count liczy sprawdzenia. Po 20 sprawdzeniach z in_progress proces traktuje stan jako unknown i prosi rodzica o potwierdzenie.",
+    "operationId": "check_regulations_delivery",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "application_id",
+      "in": "path",
+      "required": true,
+      "description": "ID wniosku, np. APP1A2B3C4D",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "APP1A2B3C4D"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/ebanking-applications/{application_id}/regulations/confirm": {
+   "post": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Potwierdzenie rodzica (stan unknown)",
+    "description": "received=true: regulacje uznane za doręczone (można wywołać complete). received=false: wysyłka traktowana jako nieudana (regulations_failed albo regulations_failed_final).",
+    "operationId": "confirm_regulations_received",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "application_id",
+      "in": "path",
+      "required": true,
+      "description": "ID wniosku, np. APP1A2B3C4D",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "APP1A2B3C4D"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "received": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "received"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ebanking-applications/{application_id}/regulations/resend": {
+   "post": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Ponowna wysyłka regulacji (po nieudanej pierwszej)",
+    "description": "Opcjonalnie z poprawionym guardian_email. Druga nieudana wysyłka kończy proces (regulations_failed_final); kolejny resend: 409 MAX_ATTEMPTS_REACHED (poproś rodzica o powrót za jakiś czas).",
+    "operationId": "resend_regulations",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "application_id",
+      "in": "path",
+      "required": true,
+      "description": "ID wniosku, np. APP1A2B3C4D",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "APP1A2B3C4D"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "guardian_email": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ebanking-applications/{application_id}/complete": {
+   "post": {
+    "tags": [
+     "e-bankowość dziecka"
+    ],
+    "summary": "Otwórz UBE dla dziecka",
+    "description": "Kroki 10-13. Wymaga doręczonych regulacji (409 REGULATIONS_NOT_DELIVERED). Otwiera UBE dla rachunku dziecka, zwraca child_login (8 cyfr), wysyła e-mail z umową i loginem na adres rodzica oraz SMS z hasłem pierwszego logowania na telefon dziecka (podgląd: GET /admin/outbox).",
+    "operationId": "complete_ebanking_application",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "application_id",
+      "in": "path",
+      "required": true,
+      "description": "ID wniosku, np. APP1A2B3C4D",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "APP1A2B3C4D"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/admin/customers/{customer_id}": {
+   "patch": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Narzędzie testowe: ustaw stan rodzica",
+    "description": "id_document: valid | expired; pesel_restricted: bool; survey_up_to_date: bool. Do wymuszania ścieżek w testach.",
+    "operationId": "admin_patch_customer",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customer_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF rodzica (klienta dorosłego), np. C001",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "C001"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id_document": {
+          "type": "string",
+          "enum": [
+           "valid",
+           "expired"
+          ]
+         },
+         "pesel_restricted": {
+          "type": "boolean"
+         },
+         "survey_up_to_date": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/children/{child_id}": {
+   "patch": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Narzędzie testowe: ustaw stan dziecka",
+    "description": "id_document: none | valid | expired; survey_up_to_date: bool; ube: active | none; birth_date: YYYY-MM-DD; account: open | none. Do wymuszania ścieżek w testach.",
+    "operationId": "admin_patch_child",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "child_id",
+      "in": "path",
+      "required": true,
+      "description": "CIF dziecka, np. CH002",
+      "schema": {
+       "type": "string",
+       "examples": [
+        "CH002"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id_document": {
+          "type": "string",
+          "enum": [
+           "none",
+           "valid",
+           "expired"
+          ]
+         },
+         "survey_up_to_date": {
+          "type": "boolean"
+         },
+         "ube": {
+          "type": "string",
+          "enum": [
+           "active",
+           "none"
+          ]
+         },
+         "birth_date": {
+          "type": "string"
+         },
+         "account": {
+          "type": "string",
+          "enum": [
+           "open",
+           "none"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/outbox": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Narzędzie testowe: wysłane e-maile i SMS-y",
+    "description": "Symulowane wiadomości (regulacje, umowa z loginem, SMS z hasłem), najnowsze pierwsze. Filtry: to, type (email | sms).",
+    "operationId": "admin_outbox",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "email",
+        "sms"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "CardLimitBody": {
+    "properties": {
+     "daily_limit": {
+      "type": "number",
+      "maximum": 50000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Daily Limit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "daily_limit"
+    ],
+    "title": "CardLimitBody"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "LoanBody": {
+    "properties": {
+     "amount": {
+      "type": "number",
+      "maximum": 500000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Amount",
+      "examples": [
+       20000
+      ]
+     },
+     "months": {
+      "type": "integer",
+      "maximum": 120.0,
+      "minimum": 6.0,
+      "title": "Months",
+      "examples": [
+       36
+      ]
+     },
+     "customer_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "amount",
+     "months"
+    ],
+    "title": "LoanBody"
+   },
+   "TransferBody": {
+    "properties": {
+     "from_account_id": {
+      "type": "string",
+      "title": "From Account Id",
+      "examples": [
+       "A001"
+      ]
+     },
+     "to_iban": {
+      "type": "string",
+      "title": "To Iban",
+      "description": "Docelowy IBAN (może być wewnętrzny lub zewnętrzny)",
+      "examples": [
+       "PL27114020040000300201355387"
+      ]
+     },
+     "amount": {
+      "type": "number",
+      "exclusiveMinimum": 0.0,
+      "title": "Amount",
+      "examples": [
+       150.0
+      ]
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency",
+      "default": "PLN",
+      "examples": [
+       "PLN"
+      ]
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 140,
+      "title": "Title",
+      "default": "Przelew"
+     },
+     "recipient_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recipient Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "from_account_id",
+     "to_iban",
+     "amount"
+    ],
+    "title": "TransferBody"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VerifyBody": {
+    "properties": {
+     "customer_id": {
+      "type": "string",
+      "title": "Customer Id",
+      "examples": [
+       "C001"
+      ]
+     },
+     "pin": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pin",
+      "description": "PIN klienta",
+      "examples": [
+       "1234"
+      ]
+     },
+     "pesel_last4": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pesel Last4",
+      "description": "Ostatnie 4 cyfry PESEL",
+      "examples": [
+       "4821"
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "customer_id"
+    ],
+    "title": "VerifyBody"
+   }
+  }
+ },
+ "servers": [
+  {
+   "url": "https://TWOJ-ADRES-NGROK",
+   "description": "Podmień na publiczny adres tunelu"
+  }
+ ]
+}
