@@ -4,12 +4,12 @@ import getChildrenForEbanking from "./index.ts"
 
 const URL = "GET https://moodiness-synthesis-quiver.ngrok-free.dev/customers"
 
-const child = (id: string, name: string, age: number) => ({
+const child = (id: string, name: string, age: number, accounts = true) => ({
   id,
   first_name: name,
   last_name: "Kowalska",
   age,
-  account_ids: [`J${id}`],
+  account_ids: accounts ? [`J${id}`] : [],
 })
 
 export default defineFunctionTests(({ test }) => {
@@ -35,6 +35,16 @@ export default defineFunctionTests(({ test }) => {
     if (r.status !== "eligible_found") throw new Error(`got ${r.status}`)
     if (r.count !== 2) throw new Error(`expected 2, got ${r.count}`)
     if (r.names !== "Michał, Lena") throw new Error(`names: ${r.names}`)
+  })
+
+  test("dziecko bez rachunku też się kwalifikuje, z hasAccount=false", async () => {
+    const r = await testFunction(
+      getChildrenForEbanking,
+      { customerId: "C001" },
+      { http: { [`${URL}/C001/children`]: { body: { children: [child("CH003", "Lena", 7, false)] } } } }
+    )
+    if (r.status !== "eligible_found") throw new Error(`got ${r.status}`)
+    if (r.children[0].hasAccount) throw new Error("expected hasAccount false")
   })
 
   test("brak dzieci", async () => {

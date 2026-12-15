@@ -6,6 +6,7 @@ const child = z.object({
   lastName: z.string(),
   age: z.number(),
   accountIds: z.array(z.string()),
+  hasAccount: z.boolean(),
 })
 
 export default defineFunctionSchema({
@@ -20,7 +21,7 @@ export default defineFunctionSchema({
       status: "eligible_found",
       title: "Są dzieci 7-12 lat",
       description:
-        "Rodzic ma co najmniej jedno dziecko w wieku 7-12 lat z kontem.",
+        "Rodzic ma co najmniej jedno dziecko w wieku 7-12 lat (także bez rachunku).",
       outputs: {
         count: z.number().describe("Liczba kwalifikujących się dzieci"),
         children: z
@@ -32,7 +33,7 @@ export default defineFunctionSchema({
     {
       status: "no_children",
       title: "Brak dzieci pod CIF rodzica",
-      description: "Rodzic nie ma powiązanych dzieci, więc nie ma rachunku.",
+      description: "Rodzic nie ma powiązanych dzieci.",
       outputs: {},
     },
     {

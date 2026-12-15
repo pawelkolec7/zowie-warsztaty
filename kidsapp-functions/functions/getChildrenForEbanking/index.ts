@@ -57,16 +57,15 @@ export default defineFunction(
         (c) =>
           typeof c.age === "number" &&
           c.age >= MIN_AGE &&
-          c.age <= MAX_AGE &&
-          Array.isArray(c.account_ids) &&
-          c.account_ids.length > 0
+          c.age <= MAX_AGE
       )
       .map((c) => ({
         childId: String(c.id),
         firstName: String(c.first_name),
         lastName: String(c.last_name),
         age: Number(c.age),
-        accountIds: (c.account_ids as unknown[]).map(String),
+        accountIds: (Array.isArray(c.account_ids) ? c.account_ids : []).map(String),
+        hasAccount: Array.isArray(c.account_ids) && c.account_ids.length > 0,
       }))
 
     if (children.length === 0) {
