@@ -51,11 +51,30 @@ Rodzic uruchamia bankowość elektroniczną dla rachunku bankowego dziecka.
 7. Rodzic wybiera numer rachunku dziecka.
    - System informuje, że korzystanie z usług bankowości elektronicznej jest **bezpłatne**, a wybrany rachunek będzie służył do pobierania opłat za **dodatkowe usługi**.
 8. System przedstawia rodzicowi dzienne limity (patrz „Limity dzienne”). Rodzic może ustawić tylko dzienny limit przelewów w aplikacji Erste Mobile, w przedziale 50–100 zł.
-9. System uruchamia usługi bankowości elektronicznej dla wybranego rachunku dziecka.
-10. System wysyła:
-    - **SMS z hasłem do pierwszego logowania** na numer telefonu dziecka,
-    - na adres e-mail rodzica: **regulacje związane z wnioskiem**, **umowę o otwarcie usług bankowości elektronicznej dla dziecka** oraz **numer login dziecka**.
-11. System przekazuje rodzicowi komunikat końcowy (patrz „Komunikat końcowy dla rodzica”).
+9. Rodzic przechodzi na następną stronę. W tym samym czasie system wysyła **regulacje związane z wnioskiem** na adres e-mail rodzica podany w kroku 6 i sprawdza status doręczenia (patrz „Wysyłka regulacji i weryfikacja doręczenia”).
+10. System wysyła na adres e-mail rodzica **umowę o otwarcie usług bankowości elektronicznej dla dziecka** wraz z **numerem login dziecka** i informuje rodzica, że umowa została wysłana.
+11. System otwiera usługi bankowości elektronicznej dla wybranego rachunku dziecka.
+12. System pokazuje rodzicowi **ekran sukcesu** (patrz „Ekran sukcesu”) i przekazuje komunikat końcowy (patrz „Komunikat końcowy dla rodzica”).
+13. System wysyła **SMS z hasłem do pierwszego logowania** na numer telefonu dziecka.
+
+## Wysyłka regulacji i weryfikacja doręczenia
+
+### Sprawdzanie statusu
+
+System wysyłki zwraca jeden z trzech statusów: **sent**, **in progress** albo **failed**. Po każdej wysyłce system sprawdza status **do 20 razy, co 1 sekundę**:
+
+- **sent**: uznajemy, że rodzic otrzymał regulacje. Proces przechodzi dalej (krok 10).
+- **failed** (w dowolnym momencie): system przerywa sprawdzanie, regulacje nie dotarły.
+- wciąż **in progress** po 20 sprawdzeniach (w naszym procesie nazywamy to stanem **unknown**): system informuje rodzica, że w tej chwili nie może sprawdzić, czy regulacje dotarły, a bez tej pewności nie może otworzyć usług bankowości elektronicznej. Następnie prosi rodzica o potwierdzenie, czy regulacje dotarły.
+  - Jeśli rodzic **potwierdzi**, że otrzymał regulacje, proces przechodzi dalej (krok 10).
+  - Jeśli rodzic **nie potwierdzi**, traktujemy to jako nieudaną wysyłkę (patrz „Gdy regulacje nie dotarły”).
+
+### Gdy regulacje nie dotarły
+
+1. **Pierwsza wysyłka nieudana:** system pokazuje komunikat, że regulacje nie dotarły na adres e-mail rodzica. Rodzic wraca do poprzedniego kroku, a system razem z nim ponownie sprawdza adres e-mail.
+   - Jeśli adres się **zgadza**, system wysyła regulacje ponownie na ten sam adres.
+   - Jeśli adres był **błędny**, rodzic go poprawia, a system wysyła regulacje na nowy adres.
+2. **Druga wysyłka nieudana:** system informuje rodzica, że nie jest w stanie zweryfikować, czy otrzymał regulacje, i prosi, żeby wrócił za jakiś czas. Proces się kończy.
 
 ## Limity dzienne
 
@@ -66,6 +85,15 @@ Rodzic uruchamia bankowość elektroniczną dla rachunku bankowego dziecka.
 | Przelewy w aplikacji Erste Mobile | 50 zł (domyślnie) | Tak, we wniosku, w przedziale 50–100 zł | Już teraz możesz podwyższyć ten limit maksymalnie do 100 zł. |
 | Wypłaty BLIK | 50 zł | Tak, po otwarciu usług, maksymalnie do 100 zł | Przedstawiciel ustawowy może zmienić ten limit do 100 zł po otwarciu usług. |
 | Zakupy BLIK | 50 zł | Tak, po otwarciu usług, maksymalnie do 100 zł | Przedstawiciel ustawowy może zmienić ten limit do 100 zł po otwarciu usług. |
+
+## Ekran sukcesu
+
+> **Wniosek został zakończony.** Jeśli wszystko będzie w porządku, otworzymy usługi Erste Online dla dziecka.
+>
+> **Co dalej?**
+> - Umowę znajdziesz w wiadomości e-mail lub w bankowości internetowej i aplikacji mobilnej.
+> - Na numer telefonu dziecka prześlemy hasło, którym pierwszy raz zaloguje się do aplikacji lub bankowości internetowej.
+> - Możesz zmienić limity BLIK do 100 zł, gdy otworzymy usługi dla dziecka.
 
 ## Komunikat końcowy dla rodzica
 
@@ -89,7 +117,7 @@ Po otwarciu usług Erste Online dla dziecka informujemy rodzica, że:
 |---|---|---|
 | Numer telefonu dziecka | Rodzic | Wysyłka hasła do pierwszego logowania do bankowości elektronicznej |
 | Adres e-mail dziecka | Rodzic | Wysyłka instrukcji, gdy dziecko zapomni hasła do logowania |
-| Adres e-mail rodzica | Rodzic | Wysyłka regulacji związanych z wnioskiem, umowy o otwarcie usług bankowości elektronicznej dla dziecka i numeru login dziecka |
+| Adres e-mail rodzica | Rodzic | Wysyłka regulacji związanych z wnioskiem (przed uruchomieniem usług, z weryfikacją doręczenia), a po uruchomieniu: umowy o otwarcie usług bankowości elektronicznej dla dziecka i numeru login dziecka |
 | Numer rachunku dziecka | Rodzic (wybór z rachunków dziecka) | Rachunek, do którego podpinamy usługi; z niego pobierane są opłaty za dodatkowe usługi |
 
 ## Reguły biznesowe
@@ -107,6 +135,7 @@ Po otwarciu usług Erste Online dla dziecka informujemy rodzica, że:
 | Dziecko | Dowód tożsamości aktualny w banku | Przekierowanie do procesu aktualizacji dowodu osobistego dziecka; potem powrót do wniosku |
 | Dziecko | Aktualna obowiązkowa ankieta (wypełnia rodzic) | Przekierowanie do procesu wypełnienia ankiety; potem powrót do wniosku |
 | Dziecko | Nie ma jeszcze bankowości elektronicznej | Informacja, że usługi są już otwarte, i propozycja otwarcia usług dla innych dzieci 7–12 lat bez usług |
+| Rodzic | Regulacje dotarły na adres e-mail rodzica (status sent albo potwierdzenie rodzica po 20 sprawdzeniach ze statusem in progress) | Weryfikacja lub poprawa adresu i ponowna wysyłka; po drugiej nieudanej wysyłce prośba o powrót za jakiś czas |
 
 ## Otwarte pytania
 
